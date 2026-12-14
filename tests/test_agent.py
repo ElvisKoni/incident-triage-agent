@@ -110,3 +110,8 @@ def test_api_triage_endpoint(monkeypatch):
     r = client.post("/triage", json={"text": INCIDENT.text, "reporter": "branch@democorp.example"})
     assert r.status_code == 200 and r.json()["status"] == "ticket_created"
     assert client.get("/tickets").json()[0]["reporter"] == "branch@democorp.example"
+
+
+def test_numbers_sent_as_strings_are_accepted():
+    assert len(tools.run_tool("search_past_incidents", {"query": "certificate expired", "top_k": "2"})) == 2
+    assert isinstance(tools.run_tool("search_logs", {"service": "reporting", "limit": "1"}), list)

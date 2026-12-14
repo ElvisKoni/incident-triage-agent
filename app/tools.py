@@ -28,6 +28,7 @@ _matrix = _vectorizer.fit_transform([_doc(i) for i in PAST_INCIDENTS])
 
 def search_past_incidents(query: str, top_k: int = 3) -> list[dict]:
     """Return the past incidents most similar to the query, with their root cause and resolution."""
+    top_k = int(top_k)  # models sometimes send numbers as strings
     scores = cosine_similarity(_vectorizer.transform([query]), _matrix)[0]
     ranked = sorted(zip(scores, PAST_INCIDENTS), key=lambda x: x[0], reverse=True)[: max(1, min(top_k, 5))]
     return [
@@ -49,6 +50,7 @@ def search_past_incidents(query: str, top_k: int = 3) -> list[dict]:
 # ---------- logs ----------
 def search_logs(service: str | None = None, keyword: str | None = None, level: str | None = None, limit: int = 20) -> list[dict]:
     """Return log lines filtered by service, keyword (case-insensitive) and level (INFO, WARN, ERROR)."""
+    limit = int(limit)
     out = []
     for line in LOGS:
         if service and line["service"] != service:
@@ -134,5 +136,5 @@ def run_tool(name: str, args: dict):
     fn = TOOLS[name][0]
     try:
         return fn(**(args or {}))
-    except TypeError as e:  # wrong or missing arguments from the model
+    except (TypeError, ValueError) as e:  # wrong or missing arguments from the model
         return {"error": f"Bad arguments for {name}: {e}"}
