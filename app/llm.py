@@ -52,7 +52,12 @@ class GeminiConversation:
 
         self.types = types
         self.model = model
-        self.client = genai.Client(http_options=types.HttpOptions(timeout=120_000))  # reads GEMINI_API_KEY
+        # reads GEMINI_API_KEY; retries overloaded/timed-out calls (429, 500, 503, 504) with backoff
+        self.client = genai.Client(http_options=types.HttpOptions(
+            timeout=120_000,
+            retry_options=types.HttpRetryOptions(attempts=4, initial_delay=2, max_delay=20,
+                                                 http_status_codes=[429, 500, 502, 503, 504]),
+        ))
         self.config = types.GenerateContentConfig(
             system_instruction=system,
             temperature=0.2,
