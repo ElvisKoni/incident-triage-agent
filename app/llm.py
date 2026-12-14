@@ -3,14 +3,14 @@
 Each provider keeps one conversation and exposes two methods:
   next()               -> list of ToolCall the model wants to make (empty if it answered in text)
   add_results(results) -> send the tool results back
-Chosen with LLM_PROVIDER in .env: gemini (default, free tier) or claude.
+Chosen with LLM_PROVIDER in .env: gemini (default, free tier), claude, or ollama (free, runs locally).
 """
 
 import json
 import os
 from dataclasses import dataclass, field
 
-DEFAULT_MODELS = {"gemini": "gemini-3.8-flash", "claude": "claude-sonnet-5-5"}
+DEFAULT_MODELS = {"gemini": "gemini-3.8-flash", "claude": "claude-sonnet-5-5", "ollama": "qwen3:8b"}
 
 
 @dataclass
@@ -42,6 +42,8 @@ def new_conversation(system: str, tools: list[dict], user_text: str):
     provider = current_provider()
     if provider == "claude":
         return ClaudeConversation(system, tools, user_text, current_model())
+    if provider == "ollama":
+        return OllamaConversation(system, tools, user_text, current_model())
     return GeminiConversation(system, tools, user_text, current_model())
 
 
@@ -109,6 +111,43 @@ class ClaudeConversation:
             {"type": "tool_result", "tool_use_id": c.id, "content": json.dumps(_jsonable(r), ensure_ascii=False)}
             for c, r in results
         ]})
+
+    def add_user_text(self, text: str):
+        self.messages.append({"role": "user", "content": text})
+
+
+class OllamaConversation:
+    """Local model through Ollama's chat API (https://ollama.com). Free, no API key, no rate limits."""
+
+    def __init__(self, system, tools, user_text, model):
+        import httpx
+
+        self.http = httpx.Client(base_url=os.getenv("OLLAMA_URL", "http://localhost:11434"), timeout=600)
+        self.model = model
+        self.tools = [{"type": "function", "function": t} for t in tools]
+        self.messages = [{"role": "system", "content": system}, {"role": "user", "content": user_text}]
+
+    def next(self) -> Turn:
+        r = self.http.post("/api/chat", json={
+            "model": self.model, "messages": self.messages, "tools": self.tools,
+            "stream": False, "options": {"temperature": 0.2},
+        })
+        r.raise_for_status()
+        msg = r.json()["message"]
+        self.messages.append(msg)
+        calls = []
+        for i, tc in enumerate(msg.get("tool_calls") or []):
+            fn = tc["function"]
+            args = fn.get("arguments") or {}
+            if isinstance(args, str):
+                args = json.loads(args or "{}")
+            calls.append(ToolCall(name=fn["name"], args=args, id=str(i)))
+        return Turn(calls=calls, text="" if calls else msg.get("content", ""))
+
+    def add_results(self, results):
+        for c, r in results:
+            self.messages.append({"role": "tool", "tool_name": c.name,
+                                  "content": json.dumps(_jsonable(r), ensure_ascii=False)})
 
     def add_user_text(self, text: str):
         self.messages.append({"role": "user", "content": text})

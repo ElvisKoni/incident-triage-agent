@@ -12,7 +12,7 @@ In production support most time is lost before anyone starts fixing: the ticket 
 
 ```mermaid
 flowchart LR
-    U[Incident text] --> A[Agent loop<br/>Gemini or Claude]
+    U[Incident text] --> A[Agent loop<br/>Gemini, Claude or local Ollama]
     A -- tool calls --> T1[search_past_incidents<br/>RAG over past incidents]
     A -- tool calls --> T2[search_logs]
     A -- tool calls --> T3[get_service_info<br/>owner team, dependencies]
@@ -34,6 +34,8 @@ Each decision carries the evidence it is based on (log lines, past incident IDs)
 ```bash
 pip install -r requirements.txt
 cp .env.example .env              # add GEMINI_API_KEY (free at aistudio.google.com)
+
+# or run fully local and free with Ollama: LLM_PROVIDER=ollama, AGENT_MODEL=qwen3:8b
 
 uvicorn app.api:app --reload      # API docs at http://localhost:8000/docs
 pytest                            # offline tests, no API key needed

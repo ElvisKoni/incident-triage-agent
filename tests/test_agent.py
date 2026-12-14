@@ -115,3 +115,21 @@ def test_api_triage_endpoint(monkeypatch):
 def test_numbers_sent_as_strings_are_accepted():
     assert len(tools.run_tool("search_past_incidents", {"query": "certificate expired", "top_k": "2"})) == 2
     assert isinstance(tools.run_tool("search_logs", {"service": "reporting", "limit": "1"}), list)
+
+
+def test_ollama_conversation_parses_tool_calls(monkeypatch):
+    import httpx
+
+    from app.llm import OllamaConversation
+
+    def handler(request):
+        return httpx.Response(200, json={"message": {"role": "assistant", "content": "", "tool_calls": [
+            {"function": {"name": "search_logs", "arguments": {"service": "reporting"}}},
+            {"function": {"name": "list_services", "arguments": "{}"}}]}})
+
+    conv = OllamaConversation("sys", agent.tool_declarations(), "incident", "qwen3:8b")
+    conv.http = httpx.Client(transport=httpx.MockTransport(handler), base_url="http://ollama")
+    turn = conv.next()
+    assert [c.name for c in turn.calls] == ["search_logs", "list_services"]
+    conv.add_results([(turn.calls[0], [])])
+    assert conv.messages[-1]["role"] == "tool"
