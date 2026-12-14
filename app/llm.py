@@ -128,10 +128,12 @@ class OllamaConversation:
         self.messages = [{"role": "system", "content": system}, {"role": "user", "content": user_text}]
 
     def next(self) -> Turn:
-        r = self.http.post("/api/chat", json={
-            "model": self.model, "messages": self.messages, "tools": self.tools,
-            "stream": False, "options": {"temperature": 0.2},
-        })
+        body = {"model": self.model, "messages": self.messages, "tools": self.tools,
+                "stream": False, "options": {"temperature": 0.2}}
+        think = os.getenv("OLLAMA_THINK")  # "false" makes thinking models like qwen3 much faster
+        if think:
+            body["think"] = think.lower() == "true"
+        r = self.http.post("/api/chat", json=body)
         r.raise_for_status()
         msg = r.json()["message"]
         self.messages.append(msg)
