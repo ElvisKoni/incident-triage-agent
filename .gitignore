@@ -1,0 +1,6 @@
+.env
+__pycache__/
+.pytest_cache/
+app/data/tickets.json
+evals/outputs/
+n8n_data/

@@ -1,0 +1,50 @@
+{
+  "loan-origination": {
+    "description": "Pega application where branch staff and customers apply for consumer loans, overdrafts and credit cards.",
+    "team": "Lending Applications Team",
+    "on_call": "lending-oncall@democorp.example",
+    "depends_on": ["credit-scoring-api", "core-banking-db", "identity-sso"]
+  },
+  "mobile-app": {
+    "description": "Customer mobile banking app (Android and iOS) and its backend API.",
+    "team": "Digital Channels Team",
+    "on_call": "digital-oncall@democorp.example",
+    "depends_on": ["identity-sso", "payments-gateway", "core-banking-db"]
+  },
+  "payments-gateway": {
+    "description": "Service that processes card and transfer payments and talks to the card scheme.",
+    "team": "Payments Team",
+    "on_call": "payments-oncall@democorp.example",
+    "depends_on": ["core-banking-db"]
+  },
+  "credit-scoring-api": {
+    "description": "REST service that returns the automatic credit decision for loan applications.",
+    "team": "Decisioning Team",
+    "on_call": "decisioning-oncall@democorp.example",
+    "depends_on": ["core-banking-db"]
+  },
+  "core-banking-db": {
+    "description": "Oracle database cluster used by core banking and lending applications.",
+    "team": "Database Administration Team",
+    "on_call": "dba-oncall@democorp.example",
+    "depends_on": []
+  },
+  "identity-sso": {
+    "description": "Single sign-on, Active Directory accounts, roles and access rights.",
+    "team": "Identity and Access Team",
+    "on_call": "iam-oncall@democorp.example",
+    "depends_on": []
+  },
+  "network-vpn": {
+    "description": "Office network, Wi-Fi and VPN for remote staff.",
+    "team": "Network Team",
+    "on_call": "network-oncall@democorp.example",
+    "depends_on": []
+  },
+  "reporting": {
+    "description": "Daily management reports and dashboards built from the data warehouse.",
+    "team": "Data and Reporting Team",
+    "on_call": "data-oncall@democorp.example",
+    "depends_on": ["core-banking-db"]
+  }
+}

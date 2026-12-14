@@ -1,0 +1,30 @@
+{"timestamp": "2026-12-14T02:15:44Z", "service": "reporting", "level": "ERROR", "message": "ETL job load_loans_daily failed at step map_columns: ORA-00904: \"DISBURSEMENT_DT\": invalid identifier"}
+{"timestamp": "2026-12-14T02:15:45Z", "service": "reporting", "level": "WARN", "message": "Daily snapshot for 2026-12-13 not loaded"}
+{"timestamp": "2026-12-14T07:31:09Z", "service": "network-vpn", "level": "ERROR", "message": "RADIUS server 10.20.0.5 did not respond within 5 s (attempt 3/3)"}
+{"timestamp": "2026-12-14T07:31:10Z", "service": "network-vpn", "level": "WARN", "message": "VPN authentication failures: 187 in last 10 minutes"}
+{"timestamp": "2026-12-14T08:02:11Z", "service": "core-banking-db", "level": "ERROR", "message": "ORA-01653: unable to extend table LENDING.AUDIT_LOG by 8192 in tablespace LOAN_DATA"}
+{"timestamp": "2026-12-14T08:02:15Z", "service": "loan-origination", "level": "WARN", "message": "Average response time 34120 ms on screen ApplicationSummary"}
+{"timestamp": "2026-12-14T08:05:00Z", "service": "reporting", "level": "ERROR", "message": "Job daily_loan_report failed: ORA-01653 unable to extend tablespace LOAN_DATA"}
+{"timestamp": "2026-12-14T09:40:00Z", "service": "identity-sso", "level": "INFO", "message": "User a.hoxha created in Active Directory (OU=Branches/Elbasan)"}
+{"timestamp": "2026-12-14T09:52:13Z", "service": "identity-sso", "level": "WARN", "message": "Login denied for user a.hoxha to app loan-origination: no role LoanOfficer assigned"}
+{"timestamp": "2026-12-14T09:58:02Z", "service": "credit-scoring-api", "level": "INFO", "message": "Health check OK"}
+{"timestamp": "2026-12-14T10:04:57Z", "service": "credit-scoring-api", "level": "WARN", "message": "Certificate CN=credit-scoring.democorp.example expires in 0 days"}
+{"timestamp": "2026-12-14T10:05:01Z", "service": "credit-scoring-api", "level": "ERROR", "message": "SSL handshake failed for client loan-origination: certificate has expired"}
+{"timestamp": "2026-12-14T10:05:03Z", "service": "loan-origination", "level": "ERROR", "message": "Connector CreditDecisionREST failed: javax.net.ssl.SSLHandshakeException: PKIX path validation failed: certificate expired"}
+{"timestamp": "2026-12-14T10:06:40Z", "service": "loan-origination", "level": "WARN", "message": "412 applications waiting in queue DecisionPending"}
+{"timestamp": "2026-12-14T10:30:00Z", "service": "loan-origination", "level": "INFO", "message": "Release 2026.12.2 deployed: decision table StudentOverdraftLimit updated"}
+{"timestamp": "2026-12-14T11:20:14Z", "service": "credit-scoring-api", "level": "WARN", "message": "Credit bureau response took 48213 ms for request 88412"}
+{"timestamp": "2026-12-14T11:21:02Z", "service": "credit-scoring-api", "level": "ERROR", "message": "Credit bureau call timed out after 60000 ms; application 88415 routed to manual review"}
+{"timestamp": "2026-12-14T11:22:30Z", "service": "credit-scoring-api", "level": "WARN", "message": "Credit bureau response took 51770 ms for request 88419"}
+{"timestamp": "2026-12-14T12:03:27Z", "service": "mobile-app", "level": "ERROR", "message": "Crash reported: java.lang.SecurityException: POST_NOTIFICATIONS permission missing (Android 15) app version 7.4.0"}
+{"timestamp": "2026-12-14T12:03:30Z", "service": "mobile-app", "level": "WARN", "message": "Crash-free sessions dropped to 71% for Android since release 7.4.0"}
+{"timestamp": "2026-12-14T13:10:05Z", "service": "payments-gateway", "level": "WARN", "message": "SMTP response slow (12034 ms); notification for txn 99800122 retried"}
+{"timestamp": "2026-12-14T13:10:18Z", "service": "payments-gateway", "level": "INFO", "message": "Notification sent for txn 99800122 (attempt 2)"}
+{"timestamp": "2026-12-14T14:19:58Z", "service": "payments-gateway", "level": "INFO", "message": "Processed 1240 card transactions in last 5 minutes"}
+{"timestamp": "2026-12-14T14:20:11Z", "service": "payments-gateway", "level": "ERROR", "message": "Connection to card-scheme endpoint 203.0.113.45:443 timed out after 15000 ms"}
+{"timestamp": "2026-12-14T14:20:12Z", "service": "payments-gateway", "level": "ERROR", "message": "Authorisation failed for txn 99812331: upstream timeout"}
+{"timestamp": "2026-12-14T14:21:40Z", "service": "payments-gateway", "level": "ERROR", "message": "Circuit breaker OPEN for card-scheme; all authorisations rejected"}
+{"timestamp": "2026-12-14T15:44:51Z", "service": "core-banking-db", "level": "WARN", "message": "Full table scan on LENDING.LOAN_APPLICATION (12.4M rows) for predicate CUSTOMER_ID = :1"}
+{"timestamp": "2026-12-14T15:45:21Z", "service": "loan-origination", "level": "ERROR", "message": "Report definition SearchByCustomerID timed out after 30000 ms"}
+{"timestamp": "2026-12-14T16:01:12Z", "service": "mobile-app", "level": "ERROR", "message": "Biometric token validation failed: signature key id k-2026-12 not found in trust store"}
+{"timestamp": "2026-12-14T16:01:13Z", "service": "identity-sso", "level": "INFO", "message": "Token signing key rotated: new key id k-2026-12"}

@@ -1,0 +1,23 @@
+services:
+  agent:
+    build: .
+    env_file: .env
+    ports:
+      - "8000:8000"
+    volumes:
+      - tickets:/data
+
+  # n8n orchestrates the intake process: email/webhook -> agent -> ticket, notification, approval
+  n8n:
+    image: n8nio/n8n:latest
+    ports:
+      - "5678:5678"
+    environment:
+      - GENERIC_TIMEZONE=Europe/Tirane
+    volumes:
+      - ./n8n_data:/home/node/.n8n
+    depends_on:
+      - agent
+
+volumes:
+  tickets:

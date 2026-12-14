@@ -1,0 +1,231 @@
+{
+  "name": "Incident intake with triage agent",
+  "nodes": [
+    {
+      "id": "ded109bf-68a6-4b99-a2be-d356dc9d0c98",
+      "name": "Incident received",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "1a4e109e-e989-4c81-82dd-9738ed67b690",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "incident",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "5a422e0e-2384-43fa-8416-547b911341da",
+      "name": "Triage agent",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://agent:8000/triage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.body.text, reporter: $json.body.reporter }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 2
+    },
+    {
+      "id": "6f3f8b0a-07de-4c23-9b2f-542d14bfc5ad",
+      "name": "Needs a person?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        480,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "de4796df-f3c4-42d3-a844-34f1fecafa52",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "needs_human_review",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "21083d63-9302-47c0-9c63-5cb54f5cc5b5",
+      "name": "Ask service desk to review",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        720,
+        160
+      ],
+      "notes": "Replace with Gmail/Slack: send the triage and the clarifying question to the service desk for approval."
+    },
+    {
+      "id": "b06df868-3221-42d0-ac00-ddc923808186",
+      "name": "Is it P1?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        720,
+        440
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "afd7a8aa-5e32-4c4c-883c-75a4cf5aa402",
+              "leftValue": "={{ $json.triage.priority }}",
+              "rightValue": "P1",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "ceb15cfd-c37a-4510-bdcf-37d7df2fb9ed",
+      "name": "Alert on-call team",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        960,
+        360
+      ],
+      "notes": "Replace with Slack/Telegram/Teams: urgent message to the assigned team with ticket ID and root cause."
+    },
+    {
+      "id": "c03bafde-c886-4c64-8711-144004a86c62",
+      "name": "Reply to reporter",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1200,
+        300
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: $('Triage agent').item.json.status, ticket: $('Triage agent').item.json.ticket_id, priority: $('Triage agent').item.json.triage.priority, team: $('Triage agent').item.json.triage.assigned_team, question: $('Triage agent').item.json.triage.clarifying_question }) }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Incident received": {
+      "main": [
+        [
+          {
+            "node": "Triage agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Triage agent": {
+      "main": [
+        [
+          {
+            "node": "Needs a person?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs a person?": {
+      "main": [
+        [
+          {
+            "node": "Ask service desk to review",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Is it P1?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is it P1?": {
+      "main": [
+        [
+          {
+            "node": "Alert on-call team",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply to reporter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alert on-call team": {
+      "main": [
+        [
+          {
+            "node": "Reply to reporter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask service desk to review": {
+      "main": [
+        [
+          {
+            "node": "Reply to reporter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

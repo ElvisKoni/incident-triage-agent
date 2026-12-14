@@ -1,0 +1,6 @@
+.env
+.git
+__pycache__
+.pytest_cache
+evals/outputs
+n8n_data
