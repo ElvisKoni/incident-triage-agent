@@ -129,7 +129,9 @@ class OllamaConversation:
 
     def next(self) -> Turn:
         body = {"model": self.model, "messages": self.messages, "tools": self.tools,
-                "stream": False, "options": {"temperature": 0.2}}
+                "stream": False,
+                # the prompt, tool schemas and tool results need more than Ollama's default 4096-token window
+                "options": {"temperature": 0.2, "num_ctx": int(os.getenv("OLLAMA_NUM_CTX", "8192"))}}
         think = os.getenv("OLLAMA_THINK")  # "false" makes thinking models like qwen3 much faster
         if think:
             body["think"] = think.lower() == "true"
