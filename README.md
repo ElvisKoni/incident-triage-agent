@@ -91,6 +91,8 @@ Deploy to Azure Container Apps: see [deploy/azure.md](deploy/azure.md).
 | team | assigned to a team that can actually fix it (the owner of the root cause, not only of the symptom) |
 | human_review | vague cases are escalated, clear cases are not |
 
+On the free Gemini tier (20 requests per model per day) the eval can be run in parts with `--only E01,E02,...`; every finished case is saved, and `python -m evals.summarize` scores the newest result of each case together.
+
 Results: see [evals/results.md](evals/results.md).
 
 ## Project structure

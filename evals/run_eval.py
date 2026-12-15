@@ -64,8 +64,13 @@ def main():
         for case in cases:
             try:
                 result = triage(IncidentIn(text=case["text"]))
-            except Exception as e:  # count provider errors as failures, keep going
-                print(f"run {run} {case['id']}: ERROR {e}")
+            except Exception as e:
+                if "RESOURCE_EXHAUSTED" in str(e) or "PerDay" in str(e):
+                    print(f"run {run} {case['id']}: daily quota used up for {llm.current_model()}. "
+                          "Stopping. Finished cases are saved; run the rest later or with another model, "
+                          "then: python -m evals.summarize")
+                    return
+                print(f"run {run} {case['id']}: ERROR {str(e)[:200]}")
                 result = None
             scores = score_case(case, result) if result else {k: False for k in CHECKS}
             for k, ok in scores.items():
