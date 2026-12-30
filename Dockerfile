@@ -5,7 +5,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY app ./app
 COPY prompts ./prompts
-RUN mkdir -p /data && useradd -m agent && chown agent /data
+RUN mkdir -p /data && useradd -m -u 1000 agent && chown agent /data
 USER agent
 EXPOSE 8000
 HEALTHCHECK CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')" || exit 1

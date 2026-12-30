@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: incident-triage-agent
+  labels:
+    app: incident-triage-agent
+spec:
+  # One replica: tickets are stored in a single file on a ReadWriteOnce volume.
+  # Moving tickets to a database (or Jira) would allow scaling out.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: incident-triage-agent
+  template:
+    metadata:
+      labels:
+        app: incident-triage-agent
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      containers:
+        - name: agent
+          image: incident-triage-agent:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: incident-triage-config
+            - secretRef:
+                name: incident-triage-secrets
+                optional: true   # /health and /tickets work without a key; /triage needs one
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tickets
+              mountPath: /data
+      volumes:
+        - name: tickets
+          persistentVolumeClaim:
+            claimName: incident-triage-tickets

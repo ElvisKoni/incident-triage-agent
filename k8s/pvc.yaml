@@ -1,0 +1,10 @@
+# Keeps created tickets when the pod restarts.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: incident-triage-tickets
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 100Mi

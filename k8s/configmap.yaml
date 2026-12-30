@@ -1,0 +1,12 @@
+# Non-secret settings, read by the agent as environment variables.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: incident-triage-config
+data:
+  LLM_PROVIDER: "gemini"
+  AGENT_MODEL: "gemini-3.8-flash"
+  PROMPT_VERSION: "v1"
+  CONFIDENCE_THRESHOLD: "0.6"
+  AGENT_MAX_STEPS: "8"
+  TICKETS_FILE: "/data/tickets.json"

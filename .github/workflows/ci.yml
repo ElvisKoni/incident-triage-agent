@@ -15,3 +15,32 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker build -t incident-triage-agent .
+  kubernetes:
+    # Deploys the agent to a throwaway Kubernetes cluster (kind) and checks it serves requests.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create kind cluster
+        uses: helm/kind-action@v1
+        with:
+          cluster_name: triage
+      - name: Build image and load it into the cluster
+        run: |
+          docker build -t incident-triage-agent:latest .
+          kind load docker-image incident-triage-agent:latest --name triage
+      - name: Deploy
+        run: |
+          kubectl apply -k k8s
+          kubectl -n incident-triage rollout status deployment/incident-triage-agent --timeout=180s
+      - name: Smoke test through the Service
+        run: |
+          kubectl -n incident-triage port-forward service/incident-triage-agent 8080:80 &
+          for i in $(seq 1 15); do curl -sf localhost:8080/health && break; sleep 2; done
+          curl -sf localhost:8080/health | grep '"status":"ok"'
+          curl -sf localhost:8080/tickets
+      - name: Show cluster state on failure
+        if: failure()
+        run: |
+          kubectl -n incident-triage get all,pvc
+          kubectl -n incident-triage describe pods
+          kubectl -n incident-triage logs deployment/incident-triage-agent --tail=100

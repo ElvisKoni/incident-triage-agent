@@ -95,6 +95,22 @@ On the free Gemini tier (20 requests per model per day) the eval can be run in p
 
 Results: see [evals/results.md](evals/results.md).
 
+## Run on Kubernetes
+
+The `k8s/` folder deploys the agent with a Deployment (health probes, resource limits, non-root user), a Service, a ConfigMap for settings, a Secret for the API key and a volume for tickets. Locally with [kind](https://kind.sigs.k8s.io/):
+
+```bash
+kind create cluster --name triage
+docker build -t incident-triage-agent:latest .
+kind load docker-image incident-triage-agent:latest --name triage
+kubectl apply -k k8s
+kubectl -n incident-triage create secret generic incident-triage-secrets --from-literal=GEMINI_API_KEY=your-key
+kubectl -n incident-triage rollout restart deployment/incident-triage-agent
+kubectl -n incident-triage port-forward service/incident-triage-agent 8080:80
+```
+
+Then open http://localhost:8080/docs. CI runs the same deployment on a fresh kind cluster on every push and checks `/health` and `/tickets` through the Service.
+
 ## Project structure
 
 ```
@@ -109,6 +125,7 @@ prompts/        system prompt versions
 evals/          labelled cases and the evaluation runner
 tests/          offline tests with a scripted fake model
 n8n/            intake workflow
+k8s/            Kubernetes manifests (kubectl apply -k k8s)
 deploy/         Azure Container Apps guide
 ```
 
